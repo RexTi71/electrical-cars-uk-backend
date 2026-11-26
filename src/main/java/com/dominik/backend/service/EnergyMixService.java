@@ -4,6 +4,7 @@ import com.dominik.backend.model.dto.EnergyMixResponse;
 import com.dominik.backend.model.dto.FuelShare;
 import com.dominik.backend.model.dto.GenerationPeriod;
 import com.dominik.backend.model.dto.GenerationResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -19,17 +20,21 @@ import java.util.stream.Collectors;
 @Service
 public class EnergyMixService {
     private final ObjectMapper objectMapper;
+    private final NESORestClient restClient;
 
     private static final Set<String> CLEAN_FUELS = Set.of(
             "biomass", "nuclear", "hydro", "wind","solar"
     );
-    private final ZoneId ukZone = ZoneId.of("Europe/London");
+    @Value("${timezone}")
+    private ZoneId ukZone;
 
-    public EnergyMixService(ObjectMapper objectMapper){
+    public EnergyMixService(ObjectMapper objectMapper,
+                            NESORestClient restClient){
         this.objectMapper = objectMapper;
+        this.restClient = restClient;
     }
 
-    public List<EnergyMixResponse>  getEnergyMixForThreeDays(){
+    public List<EnergyMixResponse> getEnergyMixForThreeDays(){
         LocalDate dateToday = LocalDate.now(ukZone);
         List<EnergyMixResponse> responses = new ArrayList<>();
 
@@ -38,6 +43,7 @@ public class EnergyMixService {
             responses.add(calculateDailyEnergyMix(date));
         }
         return responses;
+
     }
     //Temporary function for testing
     private GenerationResponse loadJsonResponse(){

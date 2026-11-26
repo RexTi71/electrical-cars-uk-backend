@@ -10,3 +10,4 @@ spring:
       ddl-auto: none
 api:
   url: "https://api.carbonintensity.org.uk/generation"
+timezone: Europe/London
