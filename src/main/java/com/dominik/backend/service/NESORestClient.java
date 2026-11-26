@@ -18,6 +18,9 @@ import java.util.Locale;
 @Service
 public class NESORestClient {
     private final RestClient restClient;
+    private static final DateTimeFormatter API_DATE_FORMAT = DateTimeFormatter
+            .ofPattern("yyyy-MM-dd'T'HH:mm'Z'")
+            .withZone(ZoneOffset.UTC);
 
     @Value("${timezone}")
     private ZoneId ukZone;
@@ -27,9 +30,6 @@ public class NESORestClient {
     }
 
     public GenerationResponse getGenerationMixTo(LocalDate date){
-        final DateTimeFormatter API_DATE_FORMAT =
-                DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm'Z'")
-                        .withZone(ZoneOffset.UTC);
 
         String from = API_DATE_FORMAT.format(
                 LocalDate.now(ukZone).atStartOfDay(ukZone).toInstant()
