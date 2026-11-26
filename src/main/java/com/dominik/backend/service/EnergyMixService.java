@@ -23,17 +23,19 @@ public class EnergyMixService {
     private static final Set<String> CLEAN_FUELS = Set.of(
             "biomass", "nuclear", "hydro", "wind","solar"
     );
+    private final ZoneId ukZone = ZoneId.of("Europe/London");
 
     public EnergyMixService(ObjectMapper objectMapper){
         this.objectMapper = objectMapper;
     }
 
     public List<EnergyMixResponse>  getEnergyMixForThreeDays(){
-        LocalDate dateToday = LocalDate.now();
+        LocalDate dateToday = LocalDate.now(ukZone);
         List<EnergyMixResponse> responses = new ArrayList<>();
+
         for(int i = 0; i < 3; i++){
             LocalDate date = dateToday.plusDays(i);
-            responses.add(calculateAverageOfEachFuel(date));
+            responses.add(calculateDailyEnergyMix(date));
         }
         return responses;
     }
@@ -47,37 +49,49 @@ public class EnergyMixService {
         }
     }
 
-    private EnergyMixResponse  calculateAverageOfEachFuel(LocalDate date){
-        List<GenerationPeriod> apiResponse = loadJsonResponse().data();
+    private EnergyMixResponse  calculateDailyEnergyMix(LocalDate date){
+        List<GenerationPeriod> apiData = loadJsonResponse().data();
 
-        ZoneId ukZone = ZoneId.of("Europe/London");
-        List<List<FuelShare>> fuelShares = new ArrayList<>();
-        for(var mix: apiResponse){
+        List<FuelShare> fuelShares = getAllFuelShare(apiData, date);
+
+        List<FuelShare> fuels = calculateAverageOfEachFuel(fuelShares);
+
+        double cleanEnergyShare = calculateCleanEnergyShare(fuels);
+        cleanEnergyShare = Math.round(cleanEnergyShare * 100.0) / 100.0;
+
+        return new EnergyMixResponse(date, fuels, cleanEnergyShare);
+    }
+    private List<FuelShare> getAllFuelShare(List<GenerationPeriod> apiData,
+                                            LocalDate date){
+        List<FuelShare> fuelShares = new ArrayList<>();
+        for(var mix: apiData){
             LocalDate localDate = OffsetDateTime.parse(mix.from().toString())
                     .atZoneSameInstant(ukZone)
                     .toLocalDate();
             if(localDate.equals(date)){
-                fuelShares.add(mix.generationMix());
+                fuelShares.addAll(mix.generationMix());
             }
         }
-
+        return fuelShares;
+    }
+    private List<FuelShare> calculateAverageOfEachFuel(List<FuelShare> fuelShares){
         Map<String, Double> fuelAvg = fuelShares.stream()
-                .flatMap(Collection::stream)
                 .collect(Collectors.groupingBy(
                         FuelShare::fuel,
                         Collectors.averagingDouble(FuelShare::perc)
                 ));
+
         fuelAvg.replaceAll((fuel, avg) -> Math.round(avg * 100.0) / 100.0);
-        List<FuelShare> fuels = new ArrayList<>();
-        for(var entry : fuelAvg.entrySet()){
-            fuels.add(new FuelShare(entry.getKey(),entry.getValue()));
-        }
-        double cleanEnergyShare = fuelAvg.entrySet().stream()
-                .filter(entry -> isClean(entry.getKey()))
-                .mapToDouble(Map.Entry::getValue)
+
+        return fuelAvg.entrySet().stream()
+                .map(entry -> new FuelShare(entry.getKey(),entry.getValue()))
+                .toList();
+    }
+    private double calculateCleanEnergyShare(List<FuelShare> fuelShares){
+        return fuelShares.stream()
+                .filter(fuelShare -> isClean(fuelShare.fuel()))
+                .mapToDouble(FuelShare::perc)
                 .sum();
-        cleanEnergyShare = Math.round(cleanEnergyShare * 100.0) / 100.0;
-        return new EnergyMixResponse(date, fuels, cleanEnergyShare);
     }
     private boolean isClean(String fuelName){
         return fuelName != null && CLEAN_FUELS.contains(fuelName.toLowerCase());
