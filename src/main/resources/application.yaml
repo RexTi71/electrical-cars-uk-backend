@@ -1,3 +1,12 @@
 spring:
   application:
     name: backend
+  datasource:
+    url: "jdbc:postgresql://localhost:5433/electrical_cars"
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: none
+api:
+  url: "https://api.carbonintensity.org.uk/generation"
