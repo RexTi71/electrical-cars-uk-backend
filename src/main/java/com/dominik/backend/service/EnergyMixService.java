@@ -4,6 +4,7 @@ import com.dominik.backend.model.dto.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.*;
 
@@ -37,17 +38,25 @@ public class EnergyMixService {
         return responses;
 
     }
-    public List<CleanEnergyPeriod> getChargeWindowForDuration(short hours){
+    public ChargeWindowResponse getChargeWindowForDuration(short hours){
         LocalDate forecastStartDate = LocalDate.now(ukZone).plusDays(1);
 
        GenerationResponse apiResponse =  restClient
-               .getGenerationMix(forecastStartDate, forecastStartDate.plusDays(1));
+               .getGenerationMix(forecastStartDate, forecastStartDate.plusDays(2));
 
        List<CleanEnergyPeriod> cleanEnergyPeriods = apiResponse.data().stream()
                .map(period -> new CleanEnergyPeriod(period.from(),
                        period.to(),
                        calculator.calculateCleanEnergyShare(period.generationMix()))).toList();
-       return cleanEnergyPeriods;
+        //Times 2 because intervals are by 30 mins
+        //So in 6 hours there will be 12 intervals
+        ChargeWindow chargeWindow = calculator.slidingWindowAlgorithm(cleanEnergyPeriods, hours * 2);
+
+        return new ChargeWindowResponse(
+               cleanEnergyPeriods.get(chargeWindow.from()).from(),
+               cleanEnergyPeriods.get(chargeWindow.to()).to(),
+               chargeWindow.cleanEnergyShare()
+       );
     }
 
 

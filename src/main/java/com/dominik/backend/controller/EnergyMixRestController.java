@@ -1,7 +1,6 @@
 package com.dominik.backend.controller;
 
 import com.dominik.backend.model.dto.ChargeWindowResponse;
-import com.dominik.backend.model.dto.CleanEnergyPeriod;
 import com.dominik.backend.model.dto.EnergyMixResponse;
 
 import com.dominik.backend.service.EnergyMixService;
@@ -31,7 +30,7 @@ public class EnergyMixRestController {
     }
 
     @GetMapping("/charge-window")
-    public ResponseEntity<List<CleanEnergyPeriod>> getChargeWindowForDuration(
+    public ResponseEntity<ChargeWindowResponse> getChargeWindowForDuration(
             @RequestParam("duration") @Min(1) @Max(6) short hours){
         return ResponseEntity.ok(service.getChargeWindowForDuration(hours));
     }

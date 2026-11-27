@@ -1,12 +1,10 @@
 package com.dominik.backend.model.dto;
 
-import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 public record ChargeWindowResponse(
-        LocalDate start,
-        int hourStart,
-        LocalDate end,
-        int hourEnd,
+        OffsetDateTime start,
+        OffsetDateTime end,
         double cleanEnergyShare
 ) {
 }
