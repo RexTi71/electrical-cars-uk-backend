@@ -4,21 +4,23 @@ import com.dominik.backend.model.dto.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.*;
 
 @Service
 public class EnergyMixService {
     private final NESORestClient restClient;
-    private final EnergyMixCalculator calculator;
+    private final EnergyMixCalculator energyMixCalculator;
+    private final ChargeWindowCalculator chargeWindowCalculator;
     @Value("${timezone}")
     private ZoneId ukZone;
 
     public EnergyMixService(NESORestClient restClient,
-                            EnergyMixCalculator calculator){
+                            EnergyMixCalculator energyMixCalculator,
+                            ChargeWindowCalculator chargeWindowCalculator){
         this.restClient = restClient;
-        this.calculator = calculator;
+        this.energyMixCalculator = energyMixCalculator;
+        this.chargeWindowCalculator = chargeWindowCalculator;
     }
 
     public List<EnergyMixResponse> getEnergyMixForThreeDays(){
@@ -33,7 +35,7 @@ public class EnergyMixService {
 
         for(int i = 0; i < 3; i++){
             LocalDate date = dateToday.plusDays(i);
-            responses.add(calculator.calculateDailyEnergyMix(date, apiResponse.data()));
+            responses.add(energyMixCalculator.calculateDailyEnergyMix(date, apiResponse.data()));
         }
         return responses;
 
@@ -47,10 +49,10 @@ public class EnergyMixService {
        List<CleanEnergyPeriod> cleanEnergyPeriods = apiResponse.data().stream()
                .map(period -> new CleanEnergyPeriod(period.from(),
                        period.to(),
-                       calculator.calculateCleanEnergyShare(period.generationMix()))).toList();
+                       energyMixCalculator.calculateCleanEnergyShare(period.generationMix()))).toList();
         //Times 2 because intervals are by 30 mins
         //So in 6 hours there will be 12 intervals
-        ChargeWindow chargeWindow = calculator.slidingWindowAlgorithm(cleanEnergyPeriods, hours * 2);
+        ChargeWindow chargeWindow = chargeWindowCalculator.getBestChargeWindow(cleanEnergyPeriods, hours * 2);
 
         return new ChargeWindowResponse(
                cleanEnergyPeriods.get(chargeWindow.from()).from(),
