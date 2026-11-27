@@ -1,16 +1,11 @@
 package com.dominik.backend.service;
 
-import com.dominik.backend.model.dto.EnergyMixResponse;
-import com.dominik.backend.model.dto.FuelShare;
-import com.dominik.backend.model.dto.GenerationPeriod;
-import com.dominik.backend.model.dto.GenerationResponse;
+import com.dominik.backend.model.dto.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class EnergyMixService {
@@ -41,6 +36,18 @@ public class EnergyMixService {
         }
         return responses;
 
+    }
+    public List<CleanEnergyPeriod> getChargeWindowForDuration(short hours){
+        LocalDate forecastStartDate = LocalDate.now(ukZone).plusDays(1);
+
+       GenerationResponse apiResponse =  restClient
+               .getGenerationMix(forecastStartDate, forecastStartDate.plusDays(1));
+
+       List<CleanEnergyPeriod> cleanEnergyPeriods = apiResponse.data().stream()
+               .map(period -> new CleanEnergyPeriod(period.from(),
+                       period.to(),
+                       calculator.calculateCleanEnergyShare(period.generationMix()))).toList();
+       return cleanEnergyPeriods;
     }
 
 

@@ -63,7 +63,7 @@ public class EnergyMixCalculator {
                 .toList();
     }
 
-    private double calculateCleanEnergyShare(List<FuelShare> fuelShares){
+    public double calculateCleanEnergyShare(List<FuelShare> fuelShares){
         return fuelShares.stream()
                 .filter(fuelShare -> isClean(fuelShare.fuel()))
                 .mapToDouble(FuelShare::perc)

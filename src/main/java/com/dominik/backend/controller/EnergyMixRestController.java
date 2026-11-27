@@ -1,19 +1,23 @@
 package com.dominik.backend.controller;
 
+import com.dominik.backend.model.dto.ChargeWindowResponse;
+import com.dominik.backend.model.dto.CleanEnergyPeriod;
 import com.dominik.backend.model.dto.EnergyMixResponse;
-import com.dominik.backend.model.dto.FuelShare;
-import com.dominik.backend.model.dto.GenerationResponse;
+
 import com.dominik.backend.service.EnergyMixService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
+
 
 @RestController
-@RequestMapping("/api/energy-mix")
+@RequestMapping("/api/energy")
 public class EnergyMixRestController {
     private final EnergyMixService service;
 
@@ -21,8 +25,14 @@ public class EnergyMixRestController {
         this.service = service;
     }
 
-    @GetMapping
+    @GetMapping("/mix")
     public ResponseEntity<List<EnergyMixResponse>> getEnergyMixForThreeDays(){
         return ResponseEntity.ok(service.getEnergyMixForThreeDays());
+    }
+
+    @GetMapping("/charge-window")
+    public ResponseEntity<List<CleanEnergyPeriod>> getChargeWindowForDuration(
+            @RequestParam("duration") @Min(1) @Max(6) short hours){
+        return ResponseEntity.ok(service.getChargeWindowForDuration(hours));
     }
 }

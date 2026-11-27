@@ -28,7 +28,24 @@ public class NESORestClient {
     public NESORestClient(RestClient restClient){
         this.restClient = restClient;
     }
+    public GenerationResponse getGenerationMix(LocalDate start, LocalDate end){
 
+        // NESO API requires the start timestamp to be offset by 30 minutes.
+        // Without this offset, the API may include the final 30-minute
+        // interval from the previous day in the response.
+        String from = API_DATE_FORMAT.format(
+                start.atStartOfDay(ukZone)
+                        .plusMinutes(30)
+                        .toInstant()
+        );
+        String to = API_DATE_FORMAT.format(
+                end.atStartOfDay(ukZone).toInstant()
+        );
+        return restClient.get()
+                .uri("/{from}/{to}", from, to)
+                .retrieve()
+                .body(GenerationResponse.class);
+    }
     public GenerationResponse getGenerationMixTo(LocalDate date){
 
         String from = API_DATE_FORMAT.format(
