@@ -7,7 +7,7 @@ spring:
     password: postgres
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
 api:
   url: "https://api.carbonintensity.org.uk/generation"
 timezone: Europe/London
