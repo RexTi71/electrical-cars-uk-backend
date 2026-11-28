@@ -31,7 +31,9 @@ public class EnergyMixRestController {
 
     @GetMapping("/charge-window")
     public ResponseEntity<ChargeWindowResponse> getChargeWindowForDuration(
-            @RequestParam("duration") @Min(1) @Max(6) short hours){
+            @RequestParam("duration")
+            @Min(value = 1, message = "Hours must be higher or equal to 1")
+            @Max(value = 6, message = "Hours must be lower or equal to 6") short hours){
         return ResponseEntity.ok(service.getChargeWindowForDuration(hours));
     }
 }
