@@ -19,6 +19,7 @@ public class ReservationsRestController {
     public ReservationsRestController(ReservationsService service){
         this.service = service;
     }
+
     @GetMapping
     public ResponseEntity<List<ReservationResponse>> getReservationsForEmail(
             @RequestParam(name = "email")
@@ -26,8 +27,15 @@ public class ReservationsRestController {
             @Email(message = "Provided email was not valid.") String email){
         return ResponseEntity.ok(service.getReservationsForEmail(email));
     }
+
     @PostMapping
     public ResponseEntity<String> addReservation(@Valid @RequestBody ReservationRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addReservation(request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> cancelReservationWithId(@PathVariable("id") Long id){
+        service.cancelReservationWithId(id);
+        return ResponseEntity.noContent().build();
     }
 }

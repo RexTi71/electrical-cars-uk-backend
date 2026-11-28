@@ -1,5 +1,6 @@
 package com.dominik.backend.service;
 
+import com.dominik.backend.exception.ReservationCancelException;
 import com.dominik.backend.exception.ReservationOverlappingException;
 import com.dominik.backend.model.dto.ReservationRequest;
 import com.dominik.backend.model.dto.ReservationResponse;
@@ -8,7 +9,9 @@ import com.dominik.backend.repository.ReservationsRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 public class ReservationsService {
@@ -45,4 +48,17 @@ public class ReservationsService {
         repository.saveAndFlush(reservation);
         return "Created a reservation";
     }
+
+    @Transactional
+    public void cancelReservationWithId(Long id){
+        Reservation reservationForCancel = repository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("There is no reservation with given id."));
+
+        if(reservationForCancel.getStart().isBefore(OffsetDateTime.now())){
+            throw new ReservationCancelException("Only reservations that have not started yet can be cancelled.");
+        }
+
+        repository.deleteById(id);
+    }
+
 }
