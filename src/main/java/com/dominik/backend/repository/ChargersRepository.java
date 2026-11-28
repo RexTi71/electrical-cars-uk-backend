@@ -1,9 +1,9 @@
 package com.dominik.backend.repository;
 
-import com.dominik.backend.model.entity.Chargers;
+import com.dominik.backend.model.entity.Charger;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface ChargersRepository extends JpaRepository<Chargers, Long> {
+public interface ChargersRepository extends JpaRepository<Charger, Long> {
 }

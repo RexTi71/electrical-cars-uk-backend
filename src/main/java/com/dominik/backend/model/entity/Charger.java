@@ -12,7 +12,7 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Chargers {
+public class Charger {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

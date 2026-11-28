@@ -1,6 +1,6 @@
 package com.dominik.backend.controller;
 
-import com.dominik.backend.model.dto.ChargersResponse;
+import com.dominik.backend.model.dto.ChargerResponse;
 import com.dominik.backend.service.ChargersService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +19,7 @@ public class ChargersRestController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ChargersResponse>> getAllChargers(){
+    public ResponseEntity<List<ChargerResponse>> getAllChargers(){
         return ResponseEntity.ok(service.getAllChargers());
     }
 }
