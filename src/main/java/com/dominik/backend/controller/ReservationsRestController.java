@@ -9,9 +9,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
+@CrossOrigin(origins = "${frontend.url}")
 @RequestMapping("/api/reservations")
 public class ReservationsRestController {
     private final ReservationsService service;
@@ -20,6 +24,11 @@ public class ReservationsRestController {
         this.service = service;
     }
 
+    @GetMapping("/{chargerId}")
+    public ResponseEntity<List<ReservationResponse>> getReservationsForChargerId(@PathVariable("chargerId") Long chargerId,
+                                                                            @RequestParam("date") OffsetDateTime startDate){
+        return ResponseEntity.ok(service.getReservationsForChargerId(chargerId, startDate));
+    }
     @GetMapping
     public ResponseEntity<List<ReservationResponse>> getReservationsForEmail(
             @RequestParam(name = "email")
@@ -29,8 +38,8 @@ public class ReservationsRestController {
     }
 
     @PostMapping
-    public ResponseEntity<String> addReservation(@Valid @RequestBody ReservationRequest request){
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.addReservation(request));
+    public ResponseEntity<Map<String,String>> addReservation(@Valid @RequestBody ReservationRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("response", service.addReservation(request)));
     }
 
     @DeleteMapping("/{id}")

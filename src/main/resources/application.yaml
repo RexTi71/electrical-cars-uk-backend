@@ -11,3 +11,5 @@ spring:
 api:
   url: "https://api.carbonintensity.org.uk/generation"
 timezone: Europe/London
+frontend:
+  url: "http://localhost:4200/"

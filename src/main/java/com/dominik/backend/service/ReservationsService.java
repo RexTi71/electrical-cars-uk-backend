@@ -24,6 +24,13 @@ public class ReservationsService {
         this.chargersService = chargersService;
     }
 
+    public List<ReservationResponse> getReservationsForChargerId(Long chargerId, OffsetDateTime startDate){
+        final int hours_window = 24 + 6;
+        return repository.findAllByDate(chargerId, startDate, startDate.plusHours(hours_window)).stream()
+                .map(ReservationResponse::from)
+                .toList();
+    }
+
     public List<ReservationResponse> getReservationsForEmail(String email){
         return repository.findAllByEmail(email).stream()
                 .map(reservation -> new ReservationResponse(chargersService
