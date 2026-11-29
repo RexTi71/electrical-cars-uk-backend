@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@CrossOrigin(origins = "${frontend.url}")
 @RequestMapping("/api/chargers")
 public class ChargersRestController {
     private final ChargersService service;
