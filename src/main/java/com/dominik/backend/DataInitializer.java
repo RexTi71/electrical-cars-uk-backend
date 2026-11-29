@@ -28,9 +28,9 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         List<Charger> chargers = chargersRepository.saveAll(List.of(
-                new Charger(null, "lnd", "London, X Street"),
-                new Charger(null, "bgh", "Birmingham, Y Street"),
-                new Charger(null, "dvr", "Dover, Z Street")
+                new Charger(null, "LND", "London, X Street"),
+                new Charger(null, "BGH", "Birmingham, Y Street"),
+                new Charger(null, "DVR", "Dover, Z Street")
         ));
 
         Charger charger1 = chargers.get(0);

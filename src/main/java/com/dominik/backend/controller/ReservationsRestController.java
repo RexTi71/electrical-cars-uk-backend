@@ -1,4 +1,5 @@
 package com.dominik.backend.controller;
+import com.dominik.backend.model.dto.ReservationDetailedResponse;
 import com.dominik.backend.model.dto.ReservationRequest;
 import com.dominik.backend.model.dto.ReservationResponse;
 import com.dominik.backend.service.ReservationsService;
@@ -30,7 +31,7 @@ public class ReservationsRestController {
         return ResponseEntity.ok(service.getReservationsForChargerId(chargerId, startDate));
     }
     @GetMapping
-    public ResponseEntity<List<ReservationResponse>> getReservationsForEmail(
+    public ResponseEntity<List<ReservationDetailedResponse>> getReservationsForEmail(
             @RequestParam(name = "email")
             @NotBlank(message = "Email is required.")
             @Email(message = "Provided email was not valid.") String email){

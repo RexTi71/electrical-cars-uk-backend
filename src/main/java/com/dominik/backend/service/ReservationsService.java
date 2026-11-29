@@ -2,6 +2,7 @@ package com.dominik.backend.service;
 
 import com.dominik.backend.exception.ReservationCancelException;
 import com.dominik.backend.exception.ReservationOverlappingException;
+import com.dominik.backend.model.dto.ReservationDetailedResponse;
 import com.dominik.backend.model.dto.ReservationRequest;
 import com.dominik.backend.model.dto.ReservationResponse;
 import com.dominik.backend.model.entity.Reservation;
@@ -31,11 +32,12 @@ public class ReservationsService {
                 .toList();
     }
 
-    public List<ReservationResponse> getReservationsForEmail(String email){
-        return repository.findAllByEmail(email).stream()
-                .map(reservation -> new ReservationResponse(chargersService
-                        .getChargerById(reservation.getCharger().getId())
-                        .getName(),
+    public List<ReservationDetailedResponse> getReservationsForEmail(String email){
+        return repository.findAllByEmailAndStartAfter(email, OffsetDateTime.now()).stream()
+                .map(reservation -> new ReservationDetailedResponse(
+                        reservation.getId(),
+                        reservation.getCharger().getName(),
+                        reservation.getCharger().getLocalization(),
                         reservation.getStart(),
                         reservation.getEnd())).toList();
     }
