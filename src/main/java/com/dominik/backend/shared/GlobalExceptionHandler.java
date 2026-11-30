@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
                 .filter(Objects::nonNull)
                 .distinct()
                 .collect(Collectors.joining("; "));
-        logger.warn(error);
+        logger.error(error);
         return new ApiError(error);
     }
     @ExceptionHandler(ReservationCancelException.class)
@@ -51,12 +51,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiError handleRest(Exception ex){
-        logger.warn(ex.toString());
+        logger.error(ex.toString());
         return new ApiError("Server encountered an issue.");
     }
 
     private ApiError buildResponse(Exception ex){
-        logger.warn(ex.toString());
+        logger.error(ex.toString());
         return new ApiError(ex.getMessage());
     }
 }
