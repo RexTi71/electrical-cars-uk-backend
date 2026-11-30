@@ -18,7 +18,7 @@ public class ChargeWindowCalculator {
 
         for (int i = 0; i <= periods.size() - windowSize; i++) {
             int end = i + windowSize - 1;
-            double sum = calculateWindowSum(periods, from, to);
+            double sum = calculateWindowSum(periods, i, end);
             if (sum > maxSum) {
                 maxSum = sum;
                 from = i;
