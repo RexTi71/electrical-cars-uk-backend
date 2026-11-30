@@ -1,15 +1,18 @@
 spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
   application:
     name: backend
   datasource:
-    url: "jdbc:postgresql://localhost:5433/electrical_cars"
-    username: postgres
-    password: postgres
+    url: "${DB_URL}"
+    username: "${DB_USER}"
+    password: "${DB_PASSWORD}"
   jpa:
     hibernate:
       ddl-auto: update
 api:
-  url: "https://api.carbonintensity.org.uk/generation"
+  url: "${NESO_API}"
 timezone: Europe/London
 frontend:
-  url: "http://localhost:4200/"
+  url: "${FRONTEND_URL}"

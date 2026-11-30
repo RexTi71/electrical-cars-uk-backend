@@ -1,9 +1,9 @@
 package com.dominik.backend;
 
-import com.dominik.backend.model.entity.Charger;
-import com.dominik.backend.model.entity.Reservation;
-import com.dominik.backend.repository.ChargersRepository;
-import com.dominik.backend.repository.ReservationsRepository;
+import com.dominik.backend.chargers.Charger;
+import com.dominik.backend.reservations.Reservation;
+import com.dominik.backend.chargers.ChargersRepository;
+import com.dominik.backend.reservations.ReservationsRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
